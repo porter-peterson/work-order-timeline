@@ -1,0 +1,140 @@
+h3 {
+  width: 142px;
+  height: 34px;
+  color: rgba(3, 9, 41, 1);
+  font-size: 24px;
+  font-weight: 500;
+  font-style: medium;
+  margin: 0;
+}
+
+.timeline-container {
+  padding: 20px;
+  font-family: sans-serif;
+}
+
+/* 1. THE GREY PILL CONTAINER */
+.timescale-trigger {
+  display: inline-flex;
+  align-items: center;
+  background: #f4f6f8; /* The light grey pill background */
+  padding: 4px 12px 4px 16px; /* Right padding less because ng-select has its own */
+  border-radius: 6px;
+  gap: 8px;
+  height: 40px; /* Enforce height for alignment */
+}
+
+.label {
+  color: #8898aa;
+  font-weight: 500;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* timeline.scss */
+
+/* ... (Keep your existing header/label styles) ... */
+
+/* 1. THE GREY PILL CONTAINER */
+.timescale-trigger {
+  display: inline-flex;
+  align-items: center;
+  background: #f4f6f8;
+  padding: 4px 12px 4px 16px; 
+  border-radius: 6px;
+  gap: 8px;
+  height: 40px; 
+  position: relative; /* Anchor for the dropdown logic if needed */
+}
+
+/* ... Keep existing header styles ... */
+
+/* GANTT LAYOUT */
+.gantt-wrapper {
+  display: flex;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  margin-top: 20px;
+  overflow: hidden;
+  height: calc(100vh - 200px); /* Fill remaining space */
+}
+
+/* SIDEBAR (Fixed Left) */
+.sidebar {
+  width: 260px; /* Fixed width */
+  flex-shrink: 0;
+  border-right: 1px solid #e0e0e0;
+  background: #fff;
+  z-index: 2; /* Sits above scrolled content if needed */
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  height: 56px; /* Header height */
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-weight: 600;
+  color: #172b4d;
+  border-bottom: 1px solid #e0e0e0;
+  background: #f9f9f9;
+}
+
+.sidebar-row {
+  height: 60px; /* MUST match .grid-row height */
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.9rem;
+  color: #32325d;
+}
+
+/* SCROLLABLE AREA */
+.timeline-scroll-area {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden; /* Scroll vertical via main wrapper if needed */
+  display: flex;
+  flex-direction: column;
+}
+
+.date-header-row {
+  display: flex;
+  height: 56px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fff;
+}
+
+.date-cell {
+  min-width: 60px; /* Width of one day column */
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #f0f0f0;
+  font-size: 0.8rem;
+  color: #8898aa;
+}
+
+.grid-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-row {
+  display: flex;
+  height: 60px; /* MUST match .sidebar-row height */
+  border-bottom: 1px solid #f0f0f0;
+  position: relative; /* Anchor for bars later */
+}
+
+.grid-cell {
+  min-width: 60px; /* Match date-cell */
+  flex-shrink: 0;
+  border-right: 1px solid #f9f9f9;
+  height: 100%;
+}
