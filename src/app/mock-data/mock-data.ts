@@ -99,7 +99,7 @@ export const WORK_ORDER_DOCUMENTS: WorkOrderDocument[]= [
     docType: 'workOrder',
     data: {
       name: 'Final Quality Inspection',
-      workCenterId: 'wc-qa-01',
+      workCenterId: 'wc-metal-01',
       status: 'open',
       startDate: '2026-01-02',
       endDate: '2026-01-02',
@@ -121,7 +121,7 @@ export const WORK_ORDER_DOCUMENTS: WorkOrderDocument[]= [
     docType: 'workOrder',
     data: {
       name: 'Powder Coating',
-      workCenterId: 'wc-paint-01',
+      workCenterId: 'wc-metal-01',
       status: 'open',
       startDate: '2026-01-05',
       endDate: '2026-01-07',
@@ -132,7 +132,7 @@ export const WORK_ORDER_DOCUMENTS: WorkOrderDocument[]= [
     docType: 'workOrder',
     data: {
       name: 'Custom Engraving',
-      workCenterId: 'wc-laser-02',
+      workCenterId: 'wc-metal-01',
       status: 'blocked',
       startDate: '2025-12-28',
       endDate: '2025-12-29',
@@ -143,7 +143,7 @@ export const WORK_ORDER_DOCUMENTS: WorkOrderDocument[]= [
     docType: 'workOrder',
     data: {
       name: 'Packaging and Labeling',
-      workCenterId: 'wc-pack-01',
+      workCenterId: 'wc-metal-01',
       status: 'open',
       startDate: '2026-01-10',
       endDate: '2026-01-10',

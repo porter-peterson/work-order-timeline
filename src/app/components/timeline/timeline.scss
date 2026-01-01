@@ -125,11 +125,48 @@ h3 {
   flex-direction: column;
 }
 
+/* Update .grid-row to be relative */
 .grid-row {
   display: flex;
-  height: 60px; /* MUST match .sidebar-row height */
+  height: 60px;
   border-bottom: 1px solid #f0f0f0;
-  position: relative; /* Anchor for bars later */
+  
+  /* CRITICAL: This acts as the anchor for the absolute bars */
+  position: relative; 
+}
+
+/* Add styles for the bars */
+.work-order-bar {
+  position: absolute;
+  top: 10px; /* Vertically centered: (60px row - 40px bar) / 2 = 10px */
+  height: 40px;
+  
+  border-radius: 6px;
+  padding: 0 12px;
+  
+  /* Flexbox to center text vertically */
+  display: flex;
+  align-items: center;
+  
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Adds "..." if text is too long */
+  
+  /* Visual polish */
+  border: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  cursor: pointer;
+  z-index: 10; /* Sit on top of grid lines */
+  
+  transition: transform 0.1s ease;
+}
+
+.work-order-bar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  z-index: 20; /* Pop to front on hover */
 }
 
 .grid-cell {
