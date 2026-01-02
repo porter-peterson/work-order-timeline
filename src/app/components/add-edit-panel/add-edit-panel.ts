@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; 
 import { WorkOrderDocument, WorkOrderStatus } from '../../models/models';
 
+// @upgrade: Add NgbDatepickerModule for better date selection UI.
 @Component({
   selector: 'app-add-edit-panel',
   standalone: true,

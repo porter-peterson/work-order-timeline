@@ -29,6 +29,8 @@ export class Timeline {
   
   draftOrder = signal<WorkOrderDocument | null>(null); 
 
+  // @upgrade: Implement and isToday flag for better highlighting of the current date.
+
   timelineRows = computed(() => {
     const centers = this.workCenters();
     const orders = this.workOrders();
@@ -253,6 +255,7 @@ export class Timeline {
     const newEnd = this.parseDate(newOrder.data.endDate).getTime();
 
     if (newEnd < newStart) {
+      // @upgrade: Replace alert with a more user-friendly notification system.
       alert('Invalid Date Range: End Date cannot be before Start Date.');
       return true; 
     }
@@ -270,6 +273,7 @@ export class Timeline {
 
   onPanelSave(updatedOrder: WorkOrderDocument) {
     if (this.hasOverlap(updatedOrder)) {
+      // @upgrade: Replace alert with a more user-friendly notification system.
       alert('Date Overlap Detected: The specified date range overlaps with an existing work order in the same work center.');
       return; 
     }

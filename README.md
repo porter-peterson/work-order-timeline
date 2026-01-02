@@ -1,59 +1,62 @@
-# WorkOrderTimeline
+# Work Order Timeline (Gantt Chart)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.3.
+A modern, interactive Gantt chart application built with **Angular 18+**, featuring **Standalone Components** and **Signals**. This application allows users to visualize work orders across different work centers, with capabilities to create, edit, and manage schedules with conflict detection.
 
-## Development server
+## Features
 
-To start a local development server, run:
+* **Interactive Timeline:** Scrollable Gantt chart visualization.
+* **Smart Views:** Toggle between **Day**, **Week**, and **Month** views.
+* **Time Travel:** Automatically centers on "Today" but allows scrolling into the past and future.
+* **CRUD Operations:**
+    * **Create:** Click any empty grid cell to draft a new work order.
+    * **Edit:** Click any existing bar to modify details.
+    * **Validation:** Prevents scheduling conflicts (overlapping dates) within the same Work Center.
+* **Modern Tech Stack:** Built using Angular Signals for reactive state management.
+
+## Prerequisites
+
+Ensure you have the following installed:
+
+* **Node.js** (v18 or later recommended)
+* **Angular CLI** (`npm install -g @angular/cli`)
+
+## Installation
+
+1.  **Clone the repository:**
+    ```bash
+    git clone <repository-url>
+    cd work-order-timeline
+    ```
+
+2.  **Install dependencies:**
+    This project relies on `@ng-bootstrap/ng-bootstrap` and `@ng-select/ng-select`.
+    ```bash
+    npm install
+    ```
+
+    *If you are starting from scratch, ensure you install the required UI libraries:*
+    ```bash
+    npm install @ng-bootstrap/ng-bootstrap @popperjs/core @ng-select/ng-select
+    ```
+
+3.  **Bootstrap Styling:**
+    Ensure `bootstrap` is added to your global styles if not already present.
+    ```bash
+    npm install bootstrap
+    ```
+    *Add to `angular.json` styles array:*
+    ```json
+    "styles": [
+      "node_modules/bootstrap/dist/css/bootstrap.min.css",
+      "src/styles.scss"
+    ]
+    ```
+
+## Running the Application
+
+Run the development server:
 
 ```bash
 ng serve
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Navigate to `http://localhost:4200` in your browser.
