@@ -26,21 +26,16 @@ export class App {
     });
   }
 
-  // --- ADD THIS METHOD ---
   handleOrderSave(updatedOrder: WorkOrderDocument) {
-    // 1. Check if this is a NEW order (Draft)
     if (updatedOrder.docId === 'new-draft') {
-      // Create a real ID (Simple random string for demo)
       const newOrder: WorkOrderDocument = {
         ...updatedOrder,
         docId: `wo-${Date.now()}`
       };
-      
-      // Add to list (Spread syntax creates a new array reference!)
+
       this.workOrderDocuments = [...this.workOrderDocuments, newOrder];
     } 
     else {
-      // 2. It's an existing order - Find and Update
       this.workOrderDocuments = this.workOrderDocuments.map(order => 
         order.docId === updatedOrder.docId ? updatedOrder : order
       );

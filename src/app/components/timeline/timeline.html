@@ -19,20 +19,20 @@
       }
     </div>
 
-    <div class="timeline-scroll-area">
+    <div class="timeline-scroll-area" #scrollContainer>
       <div class="date-header-row">
         @for (colDate of timeColumns(); track colDate) {
         <div class="date-cell" [style.min-width.px]="getColumnWidth()">
           @if (viewMode() === 'Day') {
-            <span class="day-name">{{ colDate | date:'EEE' }}</span>
-            <span class="day-num">{{ colDate | date:'dd' }}</span>
+            <span class="day-name">{{ colDate | date:'EEE':'UTC' }}</span>
+            <span class="day-num">{{ colDate | date:'dd':'UTC' }}</span>
           }
           @if (viewMode() === 'Week') {
             <span class="day-name">Week of</span>
-            <span class="day-num">{{ colDate | date:'MMM dd' }}</span>
+            <span class="day-num">{{ colDate | date:'MMM dd':'UTC' }}</span>
           }
           @if (viewMode() === 'Month') {
-            <span class="day-num">{{ colDate | date:'MMMM yyyy' }}</span>
+            <span class="day-num">{{ colDate | date:'MMMM yyyy':'UTC' }}</span>
           }
         </div>
         }

@@ -1,84 +1,105 @@
-/* The Sidebar Container */
+/* 
+ * @upgrade: Refine the color scheme and spacing to better match mockups as well as improve readability of the styles. 
+ * Optimize for maintainability and remove redundant style classes in favor of targeting the structure directly.
+ * Ensure responsive design principles are applied for various screen sizes.
+ */
+ 
 .panel-container {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 400px;
+  width: 480px;
   background: white;
-  box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+  box-shadow: -5px 0 30px rgba(0,0,0,0.15);
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  animation: slideIn 0.3s ease-out;
 }
 
-/* Background Overlay (Optional: clicks here close the panel) */
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
 .panel-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.2);
+  background: rgba(23, 43, 77, 0.2);
   z-index: 999;
+  backdrop-filter: blur(1px);
 }
 
-/* --- HEADER --- */
 .panel-header {
-  padding: 24px;
-  border-bottom: 1px solid #eee;
+  padding: 24px 32px;
+  border-bottom: 1px solid #e9ecef;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  background: #fff;
 }
 
 .header-text h2 {
   margin: 0;
-  font-size: 1.1rem;
-  color: #172b4d;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #32325d;
 }
 
 .subtitle {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: 0.85rem;
   color: #8898aa;
 }
 
 .header-actions {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
 }
 
-/* Buttons */
 .btn-cancel {
   background: none;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #dee2e6;
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
   color: #525f7f;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #f6f9fc;
+  color: #32325d;
 }
 
 .btn-primary {
-  background-color: #5e72e4; /* Your Brand Blue */
+  background-color: #5e72e4; /* Brand Blue */
   color: white;
   border: none;
-  padding: 8px 20px;
+  padding: 9px 20px;
   border-radius: 4px;
   cursor: pointer;
   font-weight: 600;
-  box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11);
+  font-size: 0.85rem;
+  box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: transform 0.1s;
 }
 
-.btn-primary:hover {
-  background-color: #4b62d8;
+.btn-primary:active {
+  transform: translateY(1px);
 }
 
-/* --- FORM BODY --- */
 .panel-body {
-  padding: 24px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+  overflow-y: auto;
 }
 
 .form-group {
@@ -89,21 +110,24 @@
 
 .form-group label {
   font-size: 0.85rem;
-  font-weight: 500;
-  color: #8898aa;
+  font-weight: 600;
+  color: #525f7f;
 }
 
 .form-control {
-  padding: 10px 12px;
+  padding: 12px 16px;
   border: 1px solid #dee2e6;
   border-radius: 4px;
   font-size: 0.95rem;
   color: #32325d;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .form-control:focus {
   border-color: #5e72e4;
-  box-shadow: 0 0 0 1px #5e72e4;
+  box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.15);
 }

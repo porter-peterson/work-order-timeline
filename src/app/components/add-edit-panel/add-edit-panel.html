@@ -4,7 +4,7 @@
   
   <div class="panel-header">
     <div class="header-text">
-      <h2>Work Order Details</h2>
+      <h2>{{ order().docId === 'new-draft' ? 'New Work Order' : 'Work Order Details' }}</h2>
       <p class="subtitle">Specify the dates, name and status for this order</p>
     </div>
     
@@ -30,29 +30,23 @@
 
     <div class="form-group">
       <label>Status</label>
-      <select [(ngModel)]="formData.status" class="form-control">
-        <option *ngFor="let s of statusOptions" [value]="s">
-          {{ s | titlecase }}
-        </option>
-      </select>
+      <div class="select-wrapper">
+        <select [(ngModel)]="formData.status" class="form-control">
+          <option *ngFor="let s of statusOptions" [value]="s">
+            {{ s | titlecase }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <!-- @upgrade: change basic date inputs to ngb-datepicker -->
+    <div class="form-group">
+      <label>End date</label>
+      <input type="date" [(ngModel)]="formData.endDate" class="form-control">
     </div>
 
     <div class="form-group">
       <label>Start date</label>
-      <input 
-        type="date" 
-        [(ngModel)]="formData.startDate" 
-        class="form-control"
-      >
-    </div>
-
-    <div class="form-group">
-      <label>End date</label>
-      <input 
-        type="date" 
-        [(ngModel)]="formData.endDate" 
-        class="form-control"
-      >
+      <input type="date" [(ngModel)]="formData.startDate" class="form-control">
     </div>
 
   </div>

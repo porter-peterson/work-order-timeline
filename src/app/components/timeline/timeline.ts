@@ -1,4 +1,4 @@
-import { Component, signal, input, computed, effect, output } from '@angular/core';
+import { Component, signal, input, computed, effect, output, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -13,16 +13,21 @@ import { AddEditPanel } from '../add-edit-panel/add-edit-panel';
   styleUrls: ['./timeline.scss'],
 })
 export class Timeline {
+
+  @ViewChild('scrollContainer') scrollContainer!: ElementRef;
   
   workCenters = input<WorkCenterDocument[]>([]);
   workOrders = input<WorkOrderDocument[]>([]);
 
-  // 1. Output to notify Parent (App) when a save happens
   saveOrder = output<WorkOrderDocument>();
 
   timescales = ['Day', 'Week', 'Month'];
   viewMode = signal<string>('Day');
   timeColumns = signal<Date[]>([]);
+  
+  selectedOrderId = signal<string | null>(null);
+  
+  draftOrder = signal<WorkOrderDocument | null>(null); 
 
   timelineRows = computed(() => {
     const centers = this.workCenters();
@@ -38,30 +43,35 @@ export class Timeline {
       this.generateTimeline(this.viewMode(), this.workOrders());
     });
   }
+
+  ngAfterViewInit() {
+    this.scrollToToday();
+  }
   
+  // --- TIMELINE GENERATION (STRICT UTC) ---
   generateTimeline(mode: string, orders: WorkOrderDocument[]) {
     let start: Date;
 
     if (orders.length === 0) {
       const today = new Date();
-      start = new Date(today.getFullYear(), today.getMonth(), 1);
+      start = new Date(Date.UTC(today.getFullYear(), today.getMonth(), 1));
     } else {
-      const startDates = orders.map((o) => new Date(o.data.startDate).getTime());
+      const startDates = orders.map((o) => this.parseDate(o.data.startDate).getTime());
       const minDate = Math.min(...startDates);
       start = new Date(minDate);
     }
 
     if (mode === 'Month') {
-      start.setDate(1); 
+      start.setUTCDate(1); 
     } else if (mode === 'Week') {
-      const day = start.getDay(); 
-      start.setDate(start.getDate() - day);
+      const day = start.getUTCDay(); 
+      start.setUTCDate(start.getUTCDate() - day);
     } else if (mode === 'Day') {
-      start.setDate(start.getDate() - 2);
+      start.setUTCDate(start.getUTCDate() - 2);
     }
 
     const end = new Date(start);
-    end.setFullYear(start.getFullYear() + 1);
+    end.setUTCFullYear(start.getUTCFullYear() + 1);
 
     const newColumns: Date[] = [];
     const current = new Date(start);
@@ -71,16 +81,46 @@ export class Timeline {
       newColumns.push(new Date(current));
 
       if (mode === 'Day') {
-        current.setDate(current.getDate() + 1);
+        current.setUTCDate(current.getUTCDate() + 1);
       } else if (mode === 'Week') {
-        current.setDate(current.getDate() + 7);
+        current.setUTCDate(current.getUTCDate() + 7);
       } else if (mode === 'Month') {
-        current.setMonth(current.getMonth() + 1);
+        current.setUTCMonth(current.getUTCMonth() + 1);
       }
       safety++;
     }
 
     this.timeColumns.set(newColumns);
+  }
+
+  // SCROLL LOGIC: Begin with focus on current day/week/month ---
+  // @upgrade: Fix the focus for the different view modes, week and month which aren't working properly yet.
+  scrollToToday() {
+    if (!this.scrollContainer || this.timeColumns().length === 0) return;
+
+    const today = new Date();
+    const todayTime = today.getTime();
+    const startTime = this.timeColumns()[0].getTime();
+    
+ 
+    const msDiff = todayTime - startTime;
+    if (msDiff < 0) return;
+
+    const oneDay = 1000 * 60 * 60 * 24;
+    const daysPassed = msDiff / oneDay;
+    
+    let scrollPixel = 0;
+    const width = this.getColumnWidth();
+
+    if (this.viewMode() === 'Day') {
+      scrollPixel = daysPassed * width;
+    } else if (this.viewMode() === 'Week') {
+      scrollPixel = (daysPassed / 7) * width;
+    } else if (this.viewMode() === 'Month') {
+      scrollPixel = (daysPassed / 30) * width;
+    }
+
+    this.scrollContainer.nativeElement.scrollLeft = Math.max(0, scrollPixel - 100);
   }
 
   getColumnWidth(): number {
@@ -91,12 +131,16 @@ export class Timeline {
     }
   }
 
+  // --- RENDERING HELPERS ---
+  // @upgrade: Optimize the rendering styles to match pixel for pixel with the mockups.
+  // @upgrade: Move Work Order documents to their own component and add the three dot and better styling for each work order object.
+  //           This will drastically improve maintainability, readability, and testability of the code.
   getOrderStyles(order: WorkOrderDocument): any {
     const timelineStart = this.timeColumns()[0];
     if (!timelineStart) return {};
 
-    const start = new Date(order.data.startDate).getTime();
-    const end = new Date(order.data.endDate).getTime();
+    const start = this.parseDate(order.data.startDate).getTime();
+    const end = this.parseDate(order.data.endDate).getTime();
     const timelineStartMs = timelineStart.getTime();
 
     const oneDay = 1000 * 60 * 60 * 24;
@@ -137,18 +181,30 @@ export class Timeline {
   }
 
   // --- SELECTION LOGIC ---
-
-  selectedOrderId = signal<string | null>(null);
-  selectedSlot = signal<{ centerId: string, date: Date } | null>(null); 
-
   onOrderClick(orderId: string) {
-    this.selectedSlot.set(null); 
+    this.draftOrder.set(null); // Clear draft
     this.selectedOrderId.set(orderId);
   }
 
   onCellClick(centerId: string, date: Date) { 
     this.selectedOrderId.set(null);
-    this.selectedSlot.set({ centerId, date });
+    
+    // Create the draft object ONCE here
+    const isoDate = date.toISOString().split('T')[0];
+    const newDraft: WorkOrderDocument = {
+      docId: 'new-draft',
+      docType: 'workOrder',
+      data: {
+        name: 'New Work Order',
+        workCenterId: centerId,
+        status: 'open' as WorkOrderStatus,
+        startDate: isoDate,
+        endDate: isoDate,
+      },
+    };
+    
+    // Set it to the signal
+    this.draftOrder.set(newDraft);
   }
 
   isSelected(orderId: string): boolean {
@@ -156,39 +212,68 @@ export class Timeline {
   }
 
   isSlotSelected(centerId: string, date: Date): boolean { 
-    const s = this.selectedSlot();
-    return s?.centerId === centerId && s?.date.getTime() === date.getTime();
+    const draft = this.draftOrder();
+    if (!draft) return false;
+    
+    // Compare draft start date to this cell
+    // (We parse the draft date back to check visual selection)
+    const draftStart = this.parseDate(draft.data.startDate).getTime();
+    return draft.data.workCenterId === centerId && draftStart === date.getTime();
   }
 
   getActiveOrderContext(): WorkOrderDocument | undefined {
+    // 1. Existing Order
     if (this.selectedOrderId()) {
       return this.workOrders().find((o) => o.docId === this.selectedOrderId());
     }
 
-    const slot = this.selectedSlot();
-    if (slot) {
-      return {
-        docId: 'new-draft',
-        docType: 'workOrder',
-        data: {
-          name: 'New Work Order',
-          workCenterId: slot.centerId,
-          status: 'open' as WorkOrderStatus,
-          startDate: slot.date.toISOString().split('T')[0], 
-          endDate: slot.date.toISOString().split('T')[0],
-        },
-      };
+    // 2. Draft Order (Stable Reference)
+    const draft = this.draftOrder();
+    if (draft) {
+      return draft;
     }
+    
     return undefined;
   }
   
   clearSelection() {
     this.selectedOrderId.set(null);
-    this.selectedSlot.set(null);
+    this.draftOrder.set(null);
   }
 
-  // 2. Correct Handler: Emits to parent instead of local update
+  // --- PARSING & VALIDATION ---
+  parseDate(dateStr: string): Date {
+    if (!dateStr) return new Date();
+    const parts = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  }
+
+  hasOverlap(newOrder: WorkOrderDocument): boolean {
+    const newStart = this.parseDate(newOrder.data.startDate).getTime();
+    const newEnd = this.parseDate(newOrder.data.endDate).getTime();
+
+    if (newEnd < newStart) {
+      alert('Invalid Date Range: End Date cannot be before Start Date.');
+      return true; 
+    }
+
+    return this.workOrders().some(existing => {
+      if (existing.docId === newOrder.docId) return false;
+      if (existing.data.workCenterId !== newOrder.data.workCenterId) return false;
+
+      const otherStart = this.parseDate(existing.data.startDate).getTime();
+      const otherEnd = this.parseDate(existing.data.endDate).getTime();
+
+      return (newStart <= otherEnd) && (newEnd >= otherStart);
+    });
+  }
+
   onPanelSave(updatedOrder: WorkOrderDocument) {
+    if (this.hasOverlap(updatedOrder)) {
+      alert('Date Overlap Detected: The specified date range overlaps with an existing work order in the same work center.');
+      return; 
+    }
+
     this.saveOrder.emit(updatedOrder);
     this.clearSelection();
   }
