@@ -1,1 +1,59 @@
-<p>add-edit-panel works!</p>
+<div class="panel-overlay" (click)="close.emit()"></div>
+
+<div class="panel-container">
+  
+  <div class="panel-header">
+    <div class="header-text">
+      <h2>Work Order Details</h2>
+      <p class="subtitle">Specify the dates, name and status for this order</p>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn-cancel" (click)="close.emit()">Cancel</button>
+      <button class="btn-primary" (click)="onSubmit()">
+        {{ order().docId === 'new-draft' ? 'Create' : 'Save' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="panel-body">
+    
+    <div class="form-group">
+      <label>Work Order Name</label>
+      <input 
+        type="text" 
+        [(ngModel)]="formData.name" 
+        placeholder="e.g. Acme Inc."
+        class="form-control"
+      >
+    </div>
+
+    <div class="form-group">
+      <label>Status</label>
+      <select [(ngModel)]="formData.status" class="form-control">
+        <option *ngFor="let s of statusOptions" [value]="s">
+          {{ s | titlecase }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Start date</label>
+      <input 
+        type="date" 
+        [(ngModel)]="formData.startDate" 
+        class="form-control"
+      >
+    </div>
+
+    <div class="form-group">
+      <label>End date</label>
+      <input 
+        type="date" 
+        [(ngModel)]="formData.endDate" 
+        class="form-control"
+      >
+    </div>
+
+  </div>
+</div>
